@@ -263,7 +263,10 @@ window.__MP_FONTS={
   // ---------- Uploader (füllt das offizielle Create-Formular) ----------
   const $ = (s, r = document) => r.querySelector(s);
   async function waitFor(fn, ms = 30000, step = 300) { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(step); } throw new Error('Timeout'); }
+  // Amazon lehnt typografische Anführungszeichen u. ä. ab ("This field has invalid characters.")
+  const cleanTxt = (v) => (typeof v === 'string' ? v.replace(/[„“”«»‚‘]/g, '').replace(/’/g, "'").replace(/\s*·\s*/g, ', ').replace(/\s{2,}/g, ' ').trim() : v);
   function setVal(el, v) {
+    v = cleanTxt(v);
     const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
     el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true }));
