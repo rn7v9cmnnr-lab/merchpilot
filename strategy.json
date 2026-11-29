@@ -323,6 +323,7 @@
     "status": "live",
     "asins": 12,
     "niches": [
+     "Karten",
      "Skat",
      "Doppelkopf",
      "Schafkopf"
@@ -952,15 +953,23 @@
   ],
   [
    "Sprüche",
-   "besser spät|better late|clean ist|alman|rote flagge|red flag|ew,? people"
+   "besser spät|better late|clean ist|alman|rote flagge|red flag|ew,? people|running late|sorry i.?m late|leave me alone|silence is golden|night owl|favou?rite child|dancing in the rain|apple a day|hot showers|rockstar"
   ],
   [
    "Berufe",
-   "nurse|pflege|coder|medical|healthcare"
+   "nurse|pflege|coder|medical|healthcare|coding"
+  ],
+  [
+   "Kuriose Sportarten",
+   "toe wrestling|shin.?kick|cheese racing|ostrich racing|radball|cycle ball"
   ],
   [
    "Freundschaft & Paare",
    "best friends|couple|partner|wife|husband|freundin"
+  ],
+  [
+   "Allergie",
+   "allerg"
   ]
  ]
 }

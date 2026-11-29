@@ -1148,7 +1148,7 @@ window.__MP_FONTS={
     return (title) => { const t = nrm(title); for (const [k, v] of byT) if (k && t.startsWith(k)) return v; const hit = map.find(([, r]) => r.test(String(title || ''))); return hit ? hit[0] : 'Sonstige'; };
   }
   async function buildCatalog() {
-    const cls = classifier(L.get('strategy'));
+    const st0 = L.get('strategy'), cls = classifier(st0?.nicheMap ? st0 : (await window.__MP_PLAN?.load?.()) || st0);
     const ds = await MP.designs(), rows = await MP.sales(Date.now() - 8 * 365 * 864e5), y1 = Date.now() - 365 * 864e5;
     const D = ds.filter((d) => d.status.some((s) => s !== 'DELETED' && s !== 'EXPIRED'))
       .map((d) => ({ id: d.id, title: d.title, key: keyOf(d.title), created: d.created, live: d.status.some((s) => s === 'PUBLISHED' || s === 'PROPAGATED'), isNew: d.created >= NEW_FROM, niche: cls(d.title), u: 0, u12: 0, r: 0, m: {} }))
