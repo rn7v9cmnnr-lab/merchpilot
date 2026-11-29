@@ -221,7 +221,7 @@
   ]
  },
  "ads": {
-  "budgetCap": "Live seit 27.11.: 6 €/Tag gesamt (≈ 150 € bis 21.12. aus 200 € Startguthaben); danach Budget ≤ Tantieme des Vormonats",
+  "budgetCap": "Budget 8,91 €/Tag (7 Kampagnen); Ausgaben bisher weit darunter. Nach 21.12. halbiert, ab 4.1. nur Gewinner (3 €/Tag); danach Budget ≤ Tantieme des Vormonats.",
   "breakEven": "ACoS ≤ 20 % (3,96 € Royalty bei 19,99 €)",
   "campaigns": [
    {
@@ -237,7 +237,14 @@
     "niches": [
      "*"
     ],
-    "metrics": null
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 36,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
    },
    {
     "name": "MP-DE-Manuell-Nischen (Padel)",
@@ -252,7 +259,14 @@
     "niches": [
      "Padel"
     ],
-    "metrics": null
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 37,
+     "clicks": 1,
+     "spend": 0.17,
+     "orders": 0,
+     "sales": 0
+    }
    },
    {
     "name": "MP-DE-Manuell-Bouldern",
@@ -267,7 +281,14 @@
     "niches": [
      "Bouldern"
     ],
-    "metrics": null
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 12,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
    },
    {
     "name": "MP-DE-Manuell-Kegeln",
@@ -282,7 +303,14 @@
     "niches": [
      "Kegeln"
     ],
-    "metrics": null
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 18,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
    },
    {
     "name": "MP-DE-Manuell-Karten",
@@ -299,7 +327,56 @@
      "Doppelkopf",
      "Schafkopf"
     ],
-    "metrics": null
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 66,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
+   },
+   {
+    "name": "MP-DE-Lottery-Bestand",
+    "mkt": "DE",
+    "type": "SP automatisch – Altbestand",
+    "keywords": "Bestands-Designs mit früheren Verkäufen",
+    "bid": "0,20 €",
+    "budget": "1 €/Tag",
+    "period": "28.11.–21.12.",
+    "status": "live",
+    "niches": [
+     "Altbestand"
+    ],
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 8,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
+   },
+   {
+    "name": "MP-US-Lottery-Bestand",
+    "mkt": "US",
+    "type": "SP automatisch – Altbestand",
+    "keywords": "Bestands-Designs mit früheren Verkäufen (US)",
+    "bid": "0,20 $",
+    "budget": "0,91 €/Tag",
+    "period": "28.11.–21.12.",
+    "status": "live",
+    "niches": [
+     "Altbestand"
+    ],
+    "metrics": {
+     "at": "2026-11-29",
+     "impressions": 5,
+     "clicks": 0,
+     "spend": 0,
+     "orders": 0,
+     "sales": 0
+    }
    },
    {
     "name": "Gewinner",
@@ -323,21 +400,338 @@
    "Ab 21.12. Budget halbieren (Lieferfrist)"
   ],
   "history": {
-   "spend": "465 $",
-   "sales": "1.083 $",
+   "spend": "424 €",
+   "sales": "989 €",
    "roas": "2,33",
-   "result": "≈ −275 $"
+   "result": "≈ −260 €",
+   "totals": {
+    "impressions": 538539,
+    "clicks": 2471,
+    "spend": 424.25,
+    "orders": 53,
+    "sales": 989.36
+   },
+   "campaigns": [
+    {
+     "name": "Lottery",
+     "mkt": "US",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 123933,
+     "clicks": 595,
+     "spend": 66.7,
+     "orders": 14,
+     "sales": 298.77
+    },
+    {
+     "name": "Lottery",
+     "mkt": "IT",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 136978,
+     "clicks": 870,
+     "spend": 136.12,
+     "orders": 8,
+     "sales": 128.95
+    },
+    {
+     "name": "Lottery",
+     "mkt": "FR",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 50185,
+     "clicks": 160,
+     "spend": 18.65,
+     "orders": 8,
+     "sales": 151.1
+    },
+    {
+     "name": "Lottery",
+     "mkt": "DE",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 28577,
+     "clicks": 200,
+     "spend": 28.56,
+     "orders": 6,
+     "sales": 112.44
+    },
+    {
+     "name": "Auto Standard T-Shirts",
+     "mkt": "US",
+     "start": "2023-05-13",
+     "niche": "*",
+     "impressions": 43794,
+     "clicks": 122,
+     "spend": 40.43,
+     "orders": 5,
+     "sales": 91.26
+    },
+    {
+     "name": "Auto Standard T-Shirts",
+     "mkt": "DE",
+     "start": "2023-05-13",
+     "niche": "*",
+     "impressions": 49807,
+     "clicks": 171,
+     "spend": 63.26,
+     "orders": 5,
+     "sales": 83.92
+    },
+    {
+     "name": "Lottery",
+     "mkt": "UK",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 10447,
+     "clicks": 28,
+     "spend": 5.14,
+     "orders": 2,
+     "sales": 39.56
+    },
+    {
+     "name": "Lottery",
+     "mkt": "ES",
+     "start": "2023-05-11",
+     "niche": "*",
+     "impressions": 56972,
+     "clicks": 199,
+     "spend": 25.05,
+     "orders": 2,
+     "sales": 32.22
+    },
+    {
+     "name": "Auto Standard T-Shirts",
+     "mkt": "FR",
+     "start": "2023-05-13",
+     "niche": "*",
+     "impressions": 12000,
+     "clicks": 21,
+     "spend": 3.94,
+     "orders": 1,
+     "sales": 16.66
+    },
+    {
+     "name": "Vovinam - T-Shirts",
+     "mkt": "FR",
+     "start": "2025-04-02",
+     "niche": "Vovinam",
+     "impressions": 5139,
+     "clicks": 15,
+     "spend": 4.11,
+     "orders": 1,
+     "sales": 16.24
+    },
+    {
+     "name": "Anti Hero - T-Shirts",
+     "mkt": "US",
+     "start": "2025-04-02",
+     "niche": "Comic & Gaming",
+     "impressions": 3002,
+     "clicks": 30,
+     "spend": 8.78,
+     "orders": 1,
+     "sales": 18.24
+    },
+    {
+     "name": "Auto Tank Top",
+     "mkt": "US",
+     "start": "2023-05-17",
+     "niche": "*",
+     "impressions": 3094,
+     "clicks": 4,
+     "spend": 1.65,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Manual Broad Standard T-Shirts",
+     "mkt": "US",
+     "start": "2023-05-20",
+     "niche": "*",
+     "impressions": 0,
+     "clicks": 0,
+     "spend": 0.0,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Manual Exact Standard T-Shirts",
+     "mkt": "US",
+     "start": "2023-05-20",
+     "niche": "*",
+     "impressions": 200,
+     "clicks": 2,
+     "spend": 0.59,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Auto Sweat Shirt",
+     "mkt": "UK",
+     "start": "2023-05-17",
+     "niche": "*",
+     "impressions": 7,
+     "clicks": 0,
+     "spend": 0.0,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Auto Standard T-Shirt",
+     "mkt": "UK",
+     "start": "2023-05-17",
+     "niche": "*",
+     "impressions": 1553,
+     "clicks": 4,
+     "spend": 1.47,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Vovinam - T-Shirts",
+     "mkt": "DE",
+     "start": "2025-04-02",
+     "niche": "Vovinam",
+     "impressions": 1078,
+     "clicks": 2,
+     "spend": 0.57,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Foil-Surfing - Tshirts",
+     "mkt": "DE",
+     "start": "2025-04-02",
+     "niche": "Foil",
+     "impressions": 4322,
+     "clicks": 16,
+     "spend": 9.82,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Red Flag - T-Shirts",
+     "mkt": "DE",
+     "start": "2025-04-02",
+     "niche": "Sprüche",
+     "impressions": 509,
+     "clicks": 6,
+     "spend": 1.81,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Schlafi - T-Shirts",
+     "mkt": "DE",
+     "start": "2025-04-02",
+     "niche": "Schlafen",
+     "impressions": 1283,
+     "clicks": 1,
+     "spend": 0.38,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Vovinam - T-Shirts",
+     "mkt": "IT",
+     "start": "2025-04-02",
+     "niche": "Vovinam",
+     "impressions": 1008,
+     "clicks": 3,
+     "spend": 0.46,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "GamingDog - T-Shirts",
+     "mkt": "DE",
+     "start": "2025-04-04",
+     "niche": "Hunde",
+     "impressions": 406,
+     "clicks": 1,
+     "spend": 0.32,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Gaming Dog - T-Shirts",
+     "mkt": "US",
+     "start": "2025-04-04",
+     "niche": "Hunde",
+     "impressions": 215,
+     "clicks": 0,
+     "spend": 0.0,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Foil-Surfing - Tshirts",
+     "mkt": "US",
+     "start": "2025-04-02",
+     "niche": "Foil",
+     "impressions": 1004,
+     "clicks": 1,
+     "spend": 0.28,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Vovinam - T-Shirts",
+     "mkt": "US",
+     "start": "2025-04-02",
+     "niche": "Vovinam",
+     "impressions": 595,
+     "clicks": 1,
+     "spend": 0.26,
+     "orders": 0,
+     "sales": 0.0
+    },
+    {
+     "name": "Modern Hemingway - T-Shirts",
+     "mkt": "US",
+     "start": "2025-04-02",
+     "niche": "Schreiben",
+     "impressions": 2431,
+     "clicks": 19,
+     "spend": 5.9,
+     "orders": 0,
+     "sales": 0.0
+    }
+   ],
+   "at": "2026-11-29",
+   "source": "Amazon Ads, Lifetime, Beträge in €"
   },
   "live": {
    "since": "2026-11-27",
-   "dailyBudget": 6,
+   "dailyBudget": 8.91,
    "seed": 200,
    "nextReview": [
     "Mo",
     "Do"
    ]
   },
-  "metricsFormat": "metrics je Kampagne nach jeder Auswertung (Mo + Do): {at, impressions, clicks, spend, orders, sales} – Beträge in €"
+  "metricsFormat": "metrics je Kampagne nach jeder Auswertung (Mo + Do): {at, impressions, clicks, spend, orders, sales} – Beträge in €",
+  "plan": [
+   {
+    "from": "2026-11-27",
+    "to": "2026-12-21",
+    "daily": 8.91,
+    "label": "Weihnachten"
+   },
+   {
+    "from": "2026-12-22",
+    "to": "2027-01-03",
+    "daily": 4.46,
+    "label": "Lieferfrist, halbiert"
+   },
+   {
+    "from": "2027-01-04",
+    "to": "2027-01-24",
+    "daily": 3,
+    "label": "nur Gewinner"
+   }
+  ]
  },
  "roadmap": [
   {
@@ -502,5 +896,71 @@
   "Modellbahn": "Batch 4",
   "Eishockey": "Batch 4",
   "Schach": "Batch 4"
- }
+ },
+ "nicheMap": [
+  [
+   "Vovinam",
+   "vovinam|viet ?vo ?dao|\\bvvn\\b"
+  ],
+  [
+   "Foil",
+   "foil"
+  ],
+  [
+   "Surfen",
+   "surf|\\bwaves?\\b"
+  ],
+  [
+   "Kampfsport",
+   "martial|muay ?thai|jiu|bjj|karate|kick ?box|kampfsport"
+  ],
+  [
+   "Fitness",
+   "\\bgym\\b|fitness|weightlift|deadlift|bodybuild|workout|sollevamento|palestra|beast"
+  ],
+  [
+   "Hunde",
+   "\\bdogs?\\b|dawg|pupp|\\bhund|welpe|子犬"
+  ],
+  [
+   "Katzen",
+   "\\bcats?\\b|meow|katze|catsgiving|猫"
+  ],
+  [
+   "Essen",
+   "ramen|sushi|maki|nigiri|pitaya|dragon ?fruit|ラーメン"
+  ],
+  [
+   "Brasilien",
+   "brazil|brasil"
+  ],
+  [
+   "Schreiben",
+   "hemingway|writ|typewriter|author|schreib"
+  ],
+  [
+   "Pflanzen",
+   "plant|monstera|pilea|garden|pflanz"
+  ],
+  [
+   "Comic & Gaming",
+   "anti.?hero|comic|gaming|gamer|cyberpunk|sci.?fi|controller|pixel|8.bit|\\bufo\\b|space"
+  ],
+  [
+   "Schlafen",
+   "schlafi|faultier|sloth|sleep|nachthemd|pyjama"
+  ],
+  [
+   "Sprüche",
+   "besser spät|better late|clean ist|alman|rote flagge|red flag|ew,? people"
+  ],
+  [
+   "Berufe",
+   "nurse|pflege|coder|medical|healthcare"
+  ],
+  [
+   "Freundschaft & Paare",
+   "best friends|couple|partner|wife|husband|freundin"
+  ]
+ ]
 }

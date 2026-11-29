@@ -120,7 +120,15 @@
   .a-step b{display:block;font-size:20px}.a-step span{display:block;font-weight:400;color:var(--m);font-size:10.5px}.a-step .dot{position:absolute;top:7px;right:7px;width:6px;height:6px}
   .a-acts{padding:6px 12px 10px}.a-acts div{display:flex;gap:8px;padding:4px 0;font-size:12.5px}
   .a-empty{padding:18px;color:var(--m);text-align:center}
-  @media (max-width:900px){.a-k4{grid-template-columns:1fr 1fr}.a-g2,.a-g3{grid-template-columns:1fr}.a-steps{grid-template-columns:repeat(3,1fr)}}
+  .a-z{color:#c4c9d2}.a-th.a-old{display:flex;align-items:center;justify-content:center;background:#eef0f3;color:#9aa3b2;font-size:11px;font-weight:700}
+  .a-g3w{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .a-plan{padding:10px 12px 12px}.a-pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 62px 76px;gap:10px;align-items:center;padding:5px 0;font-size:12px}
+  .a-pr>div b{display:block;font-size:12.5px}.a-pr>div span{font-size:11px}.a-pr .n{text-align:right;font-variant-numeric:tabular-nums}
+  .a-trk2{position:relative;display:block;height:8px;border-radius:4px;background:#f2f3f5}.a-trk2 i{position:absolute;left:0;top:0;height:100%;border-radius:4px}.a-trk2 i.p,.a-lg i.p{background:#d5e9df}.a-trk2 i.i,.a-lg i.i{background:var(--g)}
+  .a-lg{display:inline-flex;align-items:center;gap:4px;margin-left:6px}.a-lg i{display:inline-block;width:10px;height:6px;border-radius:3px}
+  .a-t tr.tot td{border-top:1px solid #e6e9ef;background:#fafbfc}
+  .a-t input[type=checkbox]{vertical-align:middle;margin-left:4px}
+  @media (max-width:900px){.a-k4{grid-template-columns:1fr 1fr}.a-g2,.a-g3,.a-g3w{grid-template-columns:1fr}.a-steps{grid-template-columns:repeat(3,1fr)}}
   textarea,input[type=text],input[type=number]{box-sizing:border-box;border:1px solid #d5d9e0;border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
   /* Altbestand aus plan.js / rules.js */
   .mp-card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px #0001}.mp-l{color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
@@ -142,7 +150,7 @@
 
   let tab = sessionStorage.getItem('mp.tab2') || 'cockpit';
   let qFilter = 'review', nFilter = 'alle';
-  const AS = { tab: sessionStorage.getItem('mp.atab') || 'perf', mode: sessionStorage.getItem('mp.amode') || 'niche', sort: { k: 'units', d: -1 }, open: new Set(), f: 'alle' };
+  const AS = { tab: sessionStorage.getItem('mp.atab') || 'perf', mode: sessionStorage.getItem('mp.amode') || 'niche', sort: { k: 'u', d: -1 }, open: new Set(), f: 'alle', scope: 'alle', more: false, sel: new Set(), adv: 'cur' };
   root.innerHTML = `<div class="top"><h1>MerchPilot</h1>
       <div class="seg" id="seg"><button data-t="cockpit">Cockpit</button><button data-t="review">Freigabe<span class="n" id="nrev"></span></button><button data-t="analyse">Analyse</button></div>
       <span style="flex:1"></span><span class="chip" id="ap"></span>
@@ -310,27 +318,33 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelector('.drw')?.remove(); });
 
   // ---------- Analyse ----------
-  // Vier Ansichten: Leistung (Nischen ⇄ Designs, Werbung in der Zeile) · Werbung · Plan · Bestand
+  // Drei Ansichten: Leistung (alle Designs inkl. Altbestand, Nischen ⇄ Designs, Werbung je Zeile) · Werbung (Ist vs. Plan, Marge) · Plan
   const PH = ['Live-Check', 'Indexierung', 'Test', 'Bewertung', 'Ausbau', 'Bereinigung'];
+  const NEW_FROM = '2026-11-01';
   const num = (v, d = 0) => (+v || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const nrm = (s) => String(s || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const keyOf = (t) => nrm(t).slice(0, 34);
   const isAuto = (c) => /auto/i.test(c.type || '');
   const liveCamps = (st) => (st?.ads?.campaigns || []).filter((c) => c.status === 'live');
-  const campsFor = (st, niche) => liveCamps(st).filter((c) => !c.niches || c.niches.includes('*') || c.niches.includes(niche));
-  const mSum = (cs) => {
-    const ms = cs.map((c) => c.metrics).filter(Boolean); if (!ms.length) return null;
+  const campsFor = (st, niche, old) => liveCamps(st).filter((c) => !c.niches || c.niches.includes('*') || c.niches.includes(niche) || (old && c.niches.includes('Altbestand')));
+  const mSum = (ms) => {
+    ms = ms.filter(Boolean); if (!ms.length) return null;
     const o = { impressions: 0, clicks: 0, spend: 0, orders: 0, sales: 0 }; ms.forEach((x) => Object.keys(o).forEach((k) => (o[k] += +x[k] || 0)));
     o.acos = o.sales ? o.spend / o.sales : null; o.at = ms.map((x) => x.at || '').sort().at(-1); return o;
   };
-  const budgetOf = (c) => parseFloat(String(c.budget || '').replace(',', '.')) || 0;
-  const adCell = (st, niche, withMetrics = true) => {
-    const cs = campsFor(st, niche); if (!cs.length) return '<span class="a-pill">keine</span>';
-    const man = cs.filter((c) => !isAuto(c)), m = withMetrics ? mSum(man.filter((c) => (c.niches || []).length === 1)) : null;
-    return (cs.some(isAuto) ? '<span class="a-pill b">Auto</span>' : '') + (man.length ? `<span class="a-pill b" title="${esc(man.map((c) => `${c.name}: ${c.budget}`).join(' · '))}">Exakt ${man.every((c) => (c.niches || []).length === 1) ? num(man.reduce((a, c) => a + budgetOf(c), 0)) + ' €' : 'geteilt'}</span>` : '') + (m ? `<span class="a-sub">${num(m.clicks)} Kl. · ${eur(m.spend, 2)}</span>` : '');
+  const histFor = (st, niche) => (st?.ads?.history?.campaigns || []).filter((h) => h.niche === niche);
+  const adCell = (st, n) => {
+    const cs = campsFor(st, n.name, n.old), man = cs.filter((c) => !isAuto(c)), h = mSum(histFor(st, n.name));
+    const m = mSum(man.filter((c) => (c.niches || []).length === 1).map((c) => c.metrics));
+    const pills = (n.isNew && cs.some((c) => isAuto(c) && !(c.niches || []).includes('Altbestand')) ? '<span class="a-pill b">Auto</span>' : '')
+      + (n.old && cs.some((c) => (c.niches || []).includes('Altbestand')) ? '<span class="a-pill b">Bestand</span>' : '')
+      + (man.length ? '<span class="a-pill b">Exakt</span>' : '');
+    const spent = (m?.spend || 0) + (h?.spend || 0);
+    return (pills || '<span class="a-z">·</span>') + (spent ? `<span class="a-sub" title="${h ? `früher ${eur(h.spend, 2)} · ${h.orders} Käufe` : ''}">${eur(spent, 2)}</span>` : '');
   };
   const phaseBar = (d) => { const i = PH.indexOf(d.phase); return `<span class="a-ph" title="${esc(d.phase)}">${PH.map((_, k) => `<i class="${k < i ? 'f' : k === i ? 'c' : ''}"></i>`).join('')}</span>`; };
   const tagPill = (t) => (t ? `<span class="a-pill ${t === 'Gewinner' ? 'g' : t === 'Kandidat' ? 'b' : t === 'Löschkandidat' ? 'r' : t === 'Halten' ? 'o' : ''}">${esc(t)}</span>` : '');
-  const stDot = (s) => `<i class="dot ${s === 'live' ? 'g' : s === 'Problem' ? 'r' : s === 'Review' ? 'o' : ''}" title="${esc(s)}"></i>`;
-  const vCls = (v) => (/Kurs|Ausbau|Kern/.test(v || '') ? 'g' : /Halten/.test(v || '') ? 'o' : /Stopp|Einfrier/.test(v || '') ? 'r' : '');
+  const vCls = (v) => (/Kurs|Ausbau|Kern|aktiv/.test(v || '') ? 'g' : /Halten|ruht/.test(v || '') ? 'o' : /Stopp|Einfrier|ohne/.test(v || '') ? 'r' : '');
   const nextReview = () => {
     const n = new Date();
     for (let i = 0; i < 8; i++) { const d = new Date(n.getTime() + i * 864e5); if ((d.getDay() === 1 || d.getDay() === 4) && (i > 0 || n.getHours() < 12)) return (d.getDay() === 1 ? 'Mo ' : 'Do ') + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); }
@@ -341,8 +355,9 @@
   const hbars = (rows, lab = (x) => x.key) => { const mx = Math.max(1, ...rows.map((x) => x.units)); return `<div class="a-hbw">${rows.map((x) => `<div class="a-hb"><span title="${esc(lab(x))}">${esc(lab(x))}</span><span class="a-trk"><i style="width:${(x.units / mx) * 100}%"></i></span><b class="n">${num(x.units)}</b></div>`).join('') || '<div class="a-empty">lädt …</div>'}</div>`; };
   const sorted = (arr) => arr.slice().sort((a, b) => { const k = AS.sort.k, x = a[k], y = b[k]; return (typeof x === 'string' || typeof y === 'string' ? String(x ?? '').localeCompare(String(y ?? ''), 'de') : (x || 0) - (y || 0)) * AS.sort.d; });
   const th = (k, t, n) => `<th data-s="${k}" class="${n ? 'n ' : ''}${AS.sort.k === k ? 'on' + (AS.sort.d > 0 ? ' up' : '') : ''}">${t}</th>`;
+  const dash = (v, f = (x) => x) => (v ? f(v) : '<span class="a-z">·</span>');
 
-  // Vorschaubilder: erst beim Sichtbarwerden, nacheinander rendern
+  // Vorschaubilder (nur MerchPilot-Designs): erst beim Sichtbarwerden, nacheinander rendern
   let thObs, pq = Promise.resolve();
   function lazyThumbs(el) {
     const q = MP.queue(); thObs?.disconnect();
@@ -352,102 +367,174 @@
     }), { rootMargin: '300px' });
     el.querySelectorAll('canvas[data-th]').forEach((c) => thObs.observe(c));
   }
-  const thumb = (id) => `<canvas class="a-th" width="56" height="68" data-th="${esc(id)}"></canvas>`;
+  const thumb = (d) => (d.qid ? `<canvas class="a-th" width="56" height="68" data-th="${esc(d.qid)}"></canvas>` : `<span class="a-th a-old" title="Altbestand">${esc((d.niche || '?')[0])}</span>`);
+
+  // ---------- Katalog: alle Designs (neu + Altbestand) mit Verkäufen, Märkten und Nische ----------
+  function classifier(st) {
+    const q = MP.queue(), byT = [...new Map(q.filter((x) => x.niche).map((x) => [keyOf(x.title), x.niche]))];
+    const own = [...new Set(q.map((x) => x.niche).filter(Boolean))].map((n) => [n, new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')]);
+    const map = (st?.nicheMap || []).map(([n, r]) => [n, new RegExp(r, 'i')]).concat(own);
+    return (title) => { const t = nrm(title); for (const [k, v] of byT) if (k && t.startsWith(k)) return v; const hit = map.find(([, r]) => r.test(String(title || ''))); return hit ? hit[0] : 'Sonstige'; };
+  }
+  async function buildCatalog() {
+    const cls = classifier(L.get('strategy'));
+    const ds = await MP.designs(), rows = await MP.sales(Date.now() - 8 * 365 * 864e5), y1 = Date.now() - 365 * 864e5;
+    const D = ds.filter((d) => d.status.some((s) => s !== 'DELETED' && s !== 'EXPIRED'))
+      .map((d) => ({ id: d.id, title: d.title, key: keyOf(d.title), created: d.created, live: d.status.some((s) => s === 'PUBLISHED' || s === 'PROPAGATED'), isNew: d.created >= NEW_FROM, niche: cls(d.title), u: 0, u12: 0, r: 0, m: {} }))
+      .sort((a, b) => b.key.length - a.key.length);
+    const N = {}; const nz = (n) => (N[n] = N[n] || { name: n, designs: 0, live: 0, newD: 0, u: 0, u12: 0, r: 0, r12: 0, m: {} });
+    D.forEach((d) => { const n = nz(d.niche); n.designs++; if (d.live) n.live++; if (d.isNew) n.newD++; });
+    for (const r of rows) {
+      const k = nrm(r.name), u = (r.units || 0) - (r.returned || 0) - (r.cancelled || 0), d = D.find((x) => x.key && k.startsWith(x.key));
+      const n = nz(d ? d.niche : cls(r.name)), recent = r.to > y1;
+      for (const o of d ? [d, n] : [n]) { o.u += u; o.r += r.royaltyEUR || 0; o.m[r.mkt] = (o.m[r.mkt] || 0) + u; if (recent) { o.u12 += u; if (o.r12 != null) o.r12 += r.royaltyEUR || 0; } }
+    }
+    const top = (m) => Object.entries(m).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(' ');
+    L.set('catalog', { at: new Date().toISOString(),
+      designs: D.map((d) => ({ id: d.id, title: d.title, key: d.key, created: d.created, live: d.live, isNew: d.isNew, niche: d.niche, u: d.u, u12: d.u12, r: +d.r.toFixed(2), mk: top(d.m) })),
+      niches: Object.values(N).map(({ m, ...n }) => ({ ...n, r: +n.r.toFixed(2), r12: +n.r12.toFixed(2), mk: top(m) })) });
+  }
+  const ensureCatalog = (force) => { const c = L.get('catalog'); if (force || stale(c?.at, 12)) refresh('cat', buildCatalog, force); return c; };
 
   function aData() {
-    const r = ensureRules(), done = MP.queue().filter((x) => x.status === 'done');
-    const ds = (r?.designs || done.map((x) => { const up = (x.published || x.added || '').slice(0, 10); return { id: x.id, niche: x.niche || '–', title: x.title, age: up ? Math.floor((Date.now() - new Date(up)) / 864e5) : 0, state: 'unbekannt', units: 0, royalty: 0, phase: 'Live-Check', next: 'wird ausgewertet …' }; }))
-      .map((d) => ({ ...d, pi: PH.indexOf(d.phase) }));
-    const niches = [...new Set(ds.map((d) => d.niche))].map((name) => {
-      const x = ds.filter((d) => d.niche === name), rn = (r?.niches || []).find((n) => n.name === name) || {};
-      return { name, designs: x.length, live: x.filter((d) => d.state === 'live').length, units: x.reduce((a, d) => a + d.units, 0), royalty: x.reduce((a, d) => a + d.royalty, 0), verdict: rn.verdict || '', next: rn.next || '', list: x };
+    const r = ensureRules(), cat = ensureCatalog(), q = MP.queue();
+    const rd = new Map((r?.designs || []).map((d) => [keyOf(d.title), d])), qd = new Map(q.map((x) => [keyOf(x.title), x]));
+    const now = Date.now();
+    const ds = (cat?.designs || []).map((d) => {
+      const x = rd.get(d.key), age = Math.floor((now - new Date(d.created)) / 864e5), del = !d.isNew && d.live && !d.u12 && age > 365;
+      return { ...d, qid: qd.get(d.key)?.id, age, phase: x?.phase || '', pi: x ? PH.indexOf(x.phase) : -1, tag: x?.tag || (del ? 'Löschkandidat' : d.u12 >= 3 ? 'Gewinner' : ''), art: x?.art, old: !d.isNew };
     });
-    return { r, ds, niches };
+    const niches = (cat?.niches || []).map((n) => {
+      const rn = (r?.niches || []).find((x) => x.name === n.name), old = n.designs > n.newD;
+      const verdict = rn?.verdict && !old ? rn.verdict : n.u12 ? 'aktiv' : n.u ? 'ruht' : n.newD ? 'startet' : 'ohne Verkauf';
+      return { ...n, old, isNew: n.newD > 0, verdict, list: ds.filter((d) => d.niche === n.name) };
+    }).filter((n) => n.designs || n.u);
+    return { r, cat, ds, niches };
   }
 
   function analyse() {
-    const s = ensureStats(), st = ensureStrategy(), r = L.get('rulesCache');
-    const at = r?.at || s?.generated, upd = busy.stats || busy.rules;
-    view.innerHTML = `<div class="a-head"><div class="seg" id="asub">${[['perf', 'Leistung'], ['ads', 'Werbung'], ['plan', 'Plan'], ['stock', 'Bestand']].map(([k, t]) => `<button data-a="${k}" class="${AS.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    if (!['perf', 'ads', 'plan'].includes(AS.tab)) AS.tab = 'perf';
+    const s = ensureStats(), st = ensureStrategy(), c = L.get('catalog');
+    const at = c?.at || s?.generated, upd = busy.stats || busy.rules || busy.cat;
+    view.innerHTML = `<div class="a-head"><div class="seg" id="asub">${[['perf', 'Leistung'], ['ads', 'Werbung'], ['plan', 'Plan']].map(([k, t]) => `<button data-a="${k}" class="${AS.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <span style="flex:1"></span><span class="muted a-stamp">${upd ? '<i class="dot o"></i> aktualisiert …' : at ? 'Stand ' + new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
       <button class="ic" id="rf" title="Zahlen neu laden" ${upd ? 'disabled' : ''}>↻</button></div><div id="abody"></div>`;
     view.querySelector('#asub').onclick = (e) => { const k = e.target.closest('button')?.dataset.a; if (k) { AS.tab = k; sessionStorage.setItem('mp.atab', k); analyse(); } };
-    view.querySelector('#rf').onclick = () => { refresh('stats', () => MP.stats(), true); ensureRules(true); sessionStorage.removeItem('mp.stratLoaded'); ensureStrategy(); analyse(); };
-    ({ perf: aPerf, ads: aAds, plan: aPlan, stock: aStock })[AS.tab](view.querySelector('#abody'), s, st);
+    view.querySelector('#rf').onclick = () => { refresh('stats', () => MP.stats(), true); ensureRules(true); ensureCatalog(true); sessionStorage.removeItem('mp.stratLoaded'); ensureStrategy(); analyse(); };
+    ({ perf: aPerf, ads: aAds, plan: aPlan })[AS.tab](view.querySelector('#abody'), s, st);
+  }
+
+  // ----- Werbe-Kennzahlen (Ist, Plan, Marge) -----
+  function adNumbers(st, s) {
+    const a = st?.ads || {}, live = (a.campaigns || []).filter((c) => c.status === 'live'), cur = mSum(live.map((c) => c.metrics)) || { spend: 0, clicks: 0, impressions: 0, orders: 0, sales: 0 };
+    const H = a.history?.totals || { spend: 0, sales: 0, orders: 0, clicks: 0 }, t = today();
+    const plan = (a.plan || []).map((p) => { const days = Math.round((Date.parse(p.to) - Date.parse(p.from)) / 864e5) + 1, done = Math.max(0, Math.min(days, Math.floor((Date.parse(t) - Date.parse(p.from)) / 864e5) + 1)); return { ...p, days, done, total: days * p.daily, sofar: done * p.daily }; });
+    const T = s?.totals, rps = T?.units ? T.royaltyEUR / T.units : 3.13;
+    return { a, live, cur, H, plan, planAll: plan.reduce((x, p) => x + p.total, 0), planNow: plan.find((p) => t >= p.from && t <= p.to) || plan[0], capSoFar: plan.reduce((x, p) => x + p.sofar, 0),
+      spendAll: (H.spend || 0) + cur.spend, ordersAll: (H.orders || 0) + cur.orders, rps, adRoyalty: ((H.orders || 0) + cur.orders) * rps, royaltyAll: T?.royaltyEUR || 0 };
   }
 
   // ----- Leistung -----
   function aPerf(el, s, st) {
-    const { ds, niches } = aData(), m = s?.monthly || [], y = m.slice(-12), sum = (a, k) => a.reduce((x, z) => x + z[k], 0);
-    const goal = st?.goal || { sales: 15 }, gU = ds.reduce((a, d) => a + d.units, 0), ads = st?.ads?.live, lc = liveCamps(st), mx = Math.max(1, ...y.map((x) => x.units));
-    const FL = { alle: ['Alle', () => true], verkauft: ['Verkauft', (d) => d.units > 0], problem: ['Nicht live', (d) => d.state !== 'live'], aktion: ['Freigabe', (d) => d.art === 'ok'] };
-    if (!FL[AS.f]) AS.f = 'alle';
+    const { ds, niches } = aData(), m = s?.monthly || [], y = m.slice(-12), sum = (a, k) => a.reduce((x, z) => x + z[k], 0), A = adNumbers(st, s);
+    const nd = ds.filter((d) => d.isNew), goal = st?.goal || { sales: 15 }, gU = nd.reduce((a, d) => a + d.u, 0), mx = Math.max(1, ...y.map((x) => x.units));
+    const net = A.royaltyAll - A.spendAll;
+    const SC = { alle: ['Alle', () => true], neu: ['Neu', (d) => d.isNew], alt: ['Altbestand', (d) => d.old] };
+    const FL = { alle: ['Alle', () => true], verkauft: ['Verkauft', (d) => d.u > 0], null: ['Ohne Verkauf', (d) => !d.u], del: ['Löschkandidaten', (d) => d.tag === 'Löschkandidat'] };
+    if (!SC[AS.scope]) AS.scope = 'alle'; if (!FL[AS.f]) AS.f = 'alle';
+    const inScope = (x) => SC[AS.scope][1](x);
 
     const k4 = `<div class="a-k4">
-      ${tile('Verkäufe · 12 Monate', s ? num(sum(y, 'units')) : '–', s ? `Vorjahr ${num(sum(m.slice(-24, -12), 'units'))}` : 'lädt …', `<div class="a-sp">${y.map((x, i) => `<i class="${i === y.length - 1 ? 'c' : ''}" style="height:${Math.max(6, (x.units / mx) * 100)}%"></i>`).join('')}</div>`)}
-      ${tile('Tantieme · 12 Monate', s ? eur(sum(y, 'royaltyEUR')) : '–', m.at(-1) ? `${MON[+m.at(-1).month.slice(5) - 1]} bisher ${eur(m.at(-1).royaltyEUR, 2)}` : '')}
-      ${tile(`Ziel bis ${goal.deadline ? dmy(goal.deadline) : '–'}`, `${gU}<span class="u">/${goal.sales}</span>`, `Verkäufe neuer Designs · ${ds.filter((d) => d.state === 'live').length}/${ds.length} live`, '', gU / goal.sales)}
-      ${tile('Werbung', ads ? `${num(ads.dailyBudget)} €<span class="u">/Tag</span>` : 'aus', ads ? `${lc.length} Kampagnen · Auswertung ${nextReview()}` : '')}</div>`;
+      ${tile('Verkäufe · 12 Monate', s ? num(sum(y, 'units')) : '–', s ? `Vorjahr ${num(sum(m.slice(-24, -12), 'units'))} · gesamt ${num(s.totals.units)}` : 'lädt …', `<div class="a-sp">${y.map((x, i) => `<i class="${i === y.length - 1 ? 'c' : ''}" style="height:${Math.max(6, (x.units / mx) * 100)}%"></i>`).join('')}</div>`)}
+      ${tile('Tantieme · 12 Monate', s ? eur(sum(y, 'royaltyEUR')) : '–', s ? `gesamt ${eur(s.totals.royaltyEUR)} · Ø ${eur(A.rps, 2)}/Stück` : '')}
+      ${tile('Marge nach Werbung', s ? `<span style="color:${net >= 0 ? 'var(--g)' : 'var(--r)'}">${eur(net)}</span>` : '–', s ? `Tantieme ${eur(A.royaltyAll)} − Werbung ${eur(A.spendAll)}` : '')}
+      ${tile(`Ziel neue Designs · ${goal.deadline ? dmy(goal.deadline) : ''}`, `${gU}<span class="u">/${goal.sales}</span>`, `Verkäufe · ${nd.filter((d) => d.live).length}/${nd.length} live`, '', gU / goal.sales)}</div>`;
 
-    const nt = () => `<table class="a-t"><thead><tr><th style="width:10px"></th>${th('name', 'Nische')}${th('live', 'Live', 1)}${th('units', 'Verk.', 1)}${th('royalty', 'Tantieme', 1)}<th>Werbung</th>${th('verdict', 'Status')}<th style="width:10px"></th></tr></thead><tbody>
-      ${sorted(niches).map((n) => `<tr class="r ${AS.open.has(n.name) ? 'open' : ''}" data-nk="${esc(n.name)}"><td><i class="dot ${vCls(n.verdict) || (n.units ? 'g' : '')}"></i></td><td><b>${esc(n.name)}</b></td>
-        <td class="n">${n.live}/${n.designs}<span class="a-mini"><i style="width:${(n.live / Math.max(1, n.designs)) * 100}%"></i></span></td><td class="n"><b>${n.units || '·'}</b></td><td class="n">${n.royalty ? eur(n.royalty, 2) : '·'}</td><td>${adCell(st, n.name)}</td>
-        <td>${n.verdict ? `<span class="a-pill ${vCls(n.verdict)}">${esc(n.verdict)}</span>` : ''}<span class="a-nx" title="${esc(n.next)}">${esc(n.next)}</span></td><td><span class="a-chev">›</span></td></tr>
-        ${AS.open.has(n.name) ? `<tr class="sub"><td></td><td colspan="7"><div class="a-dl">${sorted(n.list).map((d) => `${thumb(d.id)}<div class="tt" title="${esc(d.title)}">${stDot(d.state)} ${esc(d.title)}</div><span class="muted n">Tag ${d.age}</span><span>${phaseBar(d)}<span class="muted">${esc(d.phase)}</span></span><b class="n">${d.units || '·'}</b><span class="a-nx" title="${esc(d.next)}">${tagPill(d.tag)}${esc(d.next)}</span>`).join('')}</div></td></tr>` : ''}`).join('')}</tbody></table>`;
+    const nl = sorted(niches.filter((n) => AS.scope === 'alle' || (AS.scope === 'neu' ? n.isNew : n.old)));
+    const subRows = (n) => n.list.slice().sort((a, b) => b.u - a.u || b.created.localeCompare(a.created)).slice(0, 40).map((d) => `${thumb(d)}<div class="tt" title="${esc(d.title)}"><i class="dot ${d.live ? 'g' : ''}"></i> ${esc(d.title)}</div><span class="muted n">${d.isNew ? 'Tag ' + d.age : d.created.slice(0, 4)}</span><span>${d.phase ? phaseBar(d) + `<span class="muted">${esc(d.phase)}</span>` : `<span class="muted">${esc(d.mk || '')}</span>`}</span><b class="n">${dash(d.u)}</b><span>${tagPill(d.tag)}</span>`).join('')
+      + (n.list.length > 40 ? `<span></span><span class="muted">+ ${n.list.length - 40} weitere – Ansicht „Designs“</span>` : '');
+    const nt = () => `<table class="a-t"><thead><tr><th style="width:10px"></th>${th('name', 'Nische')}${th('live', 'Live', 1)}${th('u12', '12 M', 1)}${th('u', 'Gesamt', 1)}${th('r', 'Tantieme', 1)}<th>Märkte</th><th>Werbung</th>${th('verdict', 'Status')}<th style="width:10px"></th></tr></thead><tbody>
+      ${nl.map((n) => `<tr class="r ${AS.open.has(n.name) ? 'open' : ''}" data-nk="${esc(n.name)}"><td><i class="dot ${vCls(n.verdict)}"></i></td><td><b>${esc(n.name)}</b>${n.isNew ? ' <span class="a-pill g">neu</span>' : ''}</td>
+        <td class="n">${n.live}/${n.designs}<span class="a-mini"><i style="width:${(n.live / Math.max(1, n.designs)) * 100}%"></i></span></td><td class="n"><b>${dash(n.u12)}</b></td><td class="n">${dash(n.u)}</td><td class="n">${dash(n.r, (v) => eur(v))}</td>
+        <td class="muted">${esc(n.mk || '')}</td><td>${adCell(st, n)}</td><td><span class="a-pill ${vCls(n.verdict)}">${esc(n.verdict)}</span></td><td><span class="a-chev">›</span></td></tr>
+        ${AS.open.has(n.name) ? `<tr class="sub"><td></td><td colspan="9"><div class="a-dl">${subRows(n)}</div></td></tr>` : ''}`).join('') || '<tr><td colspan="10" class="a-empty">Keine Nischen in dieser Ansicht.</td></tr>'}</tbody></table>`;
 
-    const dt = () => { const list = sorted(ds.filter(FL[AS.f][1])); return `<table class="a-t"><thead><tr><th style="width:28px"></th>${th('title', 'Design')}${th('age', 'Tag', 1)}${th('pi', 'Phase')}${th('units', 'Verk.', 1)}${th('royalty', 'Tantieme', 1)}<th>Werbung</th><th>Nächster Schritt</th></tr></thead><tbody>
-      ${list.map((d) => `<tr><td>${thumb(d.id)}</td><td><div class="tt" title="${esc(d.title)}">${stDot(d.state)} ${esc(d.title)}</div><span class="sm">${esc(d.niche)}</span></td><td class="n">${d.age}</td>
-        <td>${phaseBar(d)}<span class="muted">${esc(d.phase)}</span> ${tagPill(d.tag)}</td><td class="n"><b>${d.units || '·'}</b></td><td class="n">${d.royalty ? eur(d.royalty, 2) : '·'}</td><td>${adCell(st, d.niche, false)}</td>
-        <td><span class="a-nx" title="${esc(d.next)}">${d.art === 'ok' ? '<span class="a-pill o">Freigabe</span>' : ''}${esc(d.next)}</span></td></tr>`).join('') || '<tr><td colspan="8" class="a-empty">Keine Designs in dieser Ansicht.</td></tr>'}</tbody></table>`; };
+    const dl = sorted(ds.filter((d) => inScope(d) && FL[AS.f][1](d)));
+    const dt = () => `<table class="a-t"><thead><tr><th style="width:24px"></th>${th('title', 'Design')}${th('created', 'Erstellt')}${th('pi', 'Phase')}${th('u12', '12 M', 1)}${th('u', 'Gesamt', 1)}${th('r', 'Tantieme', 1)}<th>Märkte</th><th></th></tr></thead><tbody>
+      ${dl.slice(0, AS.more ? 9999 : 150).map((d) => `<tr><td>${thumb(d)}</td><td><div class="tt" title="${esc(d.title)}"><i class="dot ${d.live ? 'g' : ''}"></i> ${esc(d.title)}</div><span class="sm">${esc(d.niche)}</span></td><td class="muted">${d.isNew ? 'Tag ' + d.age : dmy(d.created) + d.created.slice(2, 4)}</td>
+        <td>${d.phase ? phaseBar(d) + `<span class="muted">${esc(d.phase)}</span>` : '<span class="a-z">·</span>'}</td><td class="n"><b>${dash(d.u12)}</b></td><td class="n">${dash(d.u)}</td><td class="n">${dash(d.r, (v) => eur(v, 2))}</td><td class="muted">${esc(d.mk || '')}</td>
+        <td>${d.art === 'ok' ? '<span class="a-pill o">Freigabe</span>' : ''}${tagPill(d.tag)}${AS.f === 'del' ? `<input type="checkbox" data-del="${esc(d.id)}" ${AS.sel.has(d.id) ? 'checked' : ''}>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="a-empty">Keine Designs in dieser Ansicht.</td></tr>'}
+      ${dl.length > 150 && !AS.more ? `<tr><td colspan="9" class="a-empty"><button class="btn sec" id="amore">Alle ${dl.length} zeigen</button></td></tr>` : ''}</tbody></table>`;
 
-    const tog = `<div class="seg sm" id="amode"><button data-m="niche" class="${AS.mode === 'niche' ? 'on' : ''}">Nischen <span class="c">${niches.length}</span></button><button data-m="design" class="${AS.mode === 'design' ? 'on' : ''}">Designs <span class="c">${ds.length}</span></button></div>`;
-    const chips = AS.mode === 'design' ? Object.entries(FL).map(([k, [t, f]]) => `<button class="fc ${AS.f === k ? 'on' : ''}" data-fl="${k}">${t} ${ds.filter(f).length}</button>`).join('') : '';
-    const main = `<div class="a-card"><div class="a-ch">${tog}<span style="flex:1"></span>${chips}</div>
-      ${ds.length ? (AS.mode === 'niche' ? nt() : dt()) : `<div class="a-empty">${MP.queue().some((x) => x.status === 'done') ? 'Wird ausgewertet …' : 'Noch keine hochgeladenen Designs.'}</div>`}</div>`;
+    const tog = `<div class="seg sm" id="amode"><button data-m="niche" class="${AS.mode === 'niche' ? 'on' : ''}">Nischen <span class="c">${nl.length}</span></button><button data-m="design" class="${AS.mode === 'design' ? 'on' : ''}">Designs <span class="c">${ds.filter(inScope).length}</span></button></div>`;
+    const scope = `<div class="seg sm" id="ascope">${Object.entries(SC).map(([k, [t]]) => `<button data-sc="${k}" class="${AS.scope === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    const chips = AS.mode === 'design' ? Object.entries(FL).map(([k, [t, f]]) => `<button class="fc ${AS.f === k ? 'on' : ''}" data-fl="${k}">${t} ${ds.filter((d) => inScope(d) && f(d)).length}</button>`).join('') + (AS.f === 'del' ? '<button class="btn sec" id="adsel">Alle markieren</button>' : '') : '';
+    const main = `<div class="a-card"><div class="a-ch">${tog}${scope}<span style="flex:1"></span>${chips}</div>
+      ${ds.length ? (AS.mode === 'niche' ? nt() : dt()) : `<div class="a-empty">${busy.cat ? 'Designs und Verkäufe werden geladen …' : 'Noch keine Daten – ↻ drücken.'}</div>`}</div>`;
 
-    const mx24 = Math.max(1, ...m.map((x) => x.units));
-    const hist = `<div class="a-g2">
-      ${card('Verkäufe pro Monat', '24 Monate · ganzes Konto', `<div class="a-bars">${m.map((x, i) => `<div title="${MON[+x.month.slice(5) - 1]} ${x.month.slice(0, 4)}: ${x.units} Stk · ${eur(x.royaltyEUR)}"><i class="${i === m.length - 1 ? 'c' : ''}" style="height:${Math.max(2, (x.units / mx24) * 100)}%"></i><span>${x.month.slice(5) === '01' ? "'" + x.month.slice(2, 4) : MON[+x.month.slice(5) - 1][0]}</span></div>`).join('') || '<span class="muted">lädt …</span>'}</div>`)}
-      ${card('Märkte', 'gesamt', hbars((s?.byMarket || []).slice(0, 6)))}</div>`;
+    const mx24 = Math.max(1, ...m.map((x) => x.units)), prod = (k) => String(k || '').replace(/_/g, ' ').toLowerCase().replace('house brand', 'standard t-shirt').replace(/^\w/, (c) => c.toUpperCase());
+    const hist = `<div class="a-g3w">
+      ${card('Verkäufe pro Monat', '24 Monate', `<div class="a-bars">${m.map((x, i) => `<div title="${MON[+x.month.slice(5) - 1]} ${x.month.slice(0, 4)}: ${x.units} Stk · ${eur(x.royaltyEUR)}"><i class="${i === m.length - 1 ? 'c' : ''}" style="height:${Math.max(2, (x.units / mx24) * 100)}%"></i><span>${x.month.slice(5) === '01' ? "'" + x.month.slice(2, 4) : MON[+x.month.slice(5) - 1][0]}</span></div>`).join('') || '<span class="muted">lädt …</span>'}</div>`)}
+      ${card('Märkte', 'gesamt', hbars((s?.byMarket || []).slice(0, 6)))}
+      ${card('Produkte', 'gesamt', hbars((s?.byProduct || []).slice(0, 6), (x) => prod(x.key)))}</div>`;
 
     el.innerHTML = k4 + main + hist;
-    el.querySelector('#amode').onclick = (e) => { const k = e.target.closest('button')?.dataset.m; if (k) { AS.mode = k; sessionStorage.setItem('mp.amode', k); aPerf(el, s, st); } };
-    el.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { AS.f = b.dataset.fl; aPerf(el, s, st); }));
-    el.querySelectorAll('th[data-s]').forEach((h) => (h.onclick = () => { const k = h.dataset.s; AS.sort = { k, d: AS.sort.k === k ? -AS.sort.d : ['name', 'title', 'verdict', 'pi'].includes(k) ? 1 : -1 }; aPerf(el, s, st); }));
-    el.querySelectorAll('tr[data-nk]').forEach((tr) => (tr.onclick = () => { const n = tr.dataset.nk; AS.open.has(n) ? AS.open.delete(n) : AS.open.add(n); aPerf(el, s, st); }));
+    const re = () => aPerf(el, s, st);
+    el.querySelector('#amode').onclick = (e) => { const k = e.target.closest('button')?.dataset.m; if (k) { AS.mode = k; sessionStorage.setItem('mp.amode', k); re(); } };
+    el.querySelector('#ascope').onclick = (e) => { const k = e.target.closest('button')?.dataset.sc; if (k) { AS.scope = k; re(); } };
+    el.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { AS.f = b.dataset.fl; AS.more = false; re(); }));
+    el.querySelectorAll('th[data-s]').forEach((h) => (h.onclick = () => { const k = h.dataset.s; AS.sort = { k, d: AS.sort.k === k ? -AS.sort.d : ['name', 'title', 'verdict', 'pi'].includes(k) ? 1 : -1 }; re(); }));
+    el.querySelectorAll('tr[data-nk]').forEach((tr) => (tr.onclick = () => { const n = tr.dataset.nk; AS.open.has(n) ? AS.open.delete(n) : AS.open.add(n); re(); }));
+    el.querySelector('#amore') && (el.querySelector('#amore').onclick = () => { AS.more = true; re(); });
+    el.querySelector('#adsel') && (el.querySelector('#adsel').onclick = () => { dl.forEach((d) => AS.sel.add(d.id)); re(); });
+    el.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => (c.checked ? AS.sel.add(c.dataset.del) : AS.sel.delete(c.dataset.del))));
+    window.__mpSelected = () => [...AS.sel];
     lazyThumbs(el);
   }
 
   // ----- Werbung -----
   function aAds(el, s, st) {
-    const a = st?.ads; if (!a) { el.innerHTML = '<div class="a-empty">Plan lädt …</div>'; return; }
-    const cs = a.campaigns || [], live = cs.filter((c) => c.status === 'live'), m = mSum(live), L0 = a.live || {};
-    const days = L0.since ? Math.max(0, Math.floor((Date.now() - new Date(L0.since + 'T00:00:00')) / 864e5) + 1) : 0, cap = days * (L0.dailyBudget || 0);
+    if (!st?.ads) { el.innerHTML = '<div class="a-empty">Plan lädt …</div>'; return; }
+    const A = adNumbers(st, s), a = A.a, H = a.history || {}, HT = H.totals || {};
     const be = (parseFloat((String(a.breakEven || '').match(/(\d+)\s*%/) || [])[1]) || 20) / 100;
-    const acos = m?.acos != null ? `<span style="color:${m.acos > be ? 'var(--r)' : 'var(--g)'}">${num(m.acos * 100)} %</span>` : '–';
+    const P = A.planNow, adNet = A.adRoyalty - A.spendAll;
     const k4 = `<div class="a-k4">
-      ${tile('Budget', `${num(L0.dailyBudget)} €<span class="u">/Tag</span>`, `${live.length} Kampagnen live seit ${dmy(L0.since)}`)}
-      ${tile('Ausgegeben', m ? eur(m.spend, 2) : `≤ ${eur(cap)}`, m ? `${num(m.clicks)} Klicks · ${num(m.impressions)} Impressionen` : `max. ${days} Tage × ${L0.dailyBudget} € · Guthaben ${L0.seed} €`, '', L0.seed ? (m ? m.spend : cap) / L0.seed : null)}
-      ${tile('ACoS', acos, `Break-even ≤ ${num(be * 100)} %${m?.sales ? ` · Umsatz ${eur(m.sales, 2)}` : ''}`)}
-      ${tile('Nächste Auswertung', nextReview(), 'Suchbegriffe ernten · negativ setzen')}</div>`;
-    const name = (c) => c.name.replace(/^MP-DE-/, '').replace(/^Manuell-Nischen \((.+)\)$/, 'Manuell-$1');
-    const table = `<table class="a-t"><thead><tr><th style="width:10px"></th><th>Kampagne</th><th>Nischen</th><th class="n">ASINs</th><th class="n">Gebot</th><th class="n">Budget</th><th class="n">Impr.</th><th class="n">Klicks</th><th class="n">Kosten</th><th class="n">Verk.</th><th class="n">ACoS</th></tr></thead><tbody>
-      ${cs.map((c) => { const x = c.metrics, ac = x?.sales ? x.spend / x.sales : null; return `<tr class="${c.status === 'live' ? '' : 'dim'}"><td><i class="dot ${c.status === 'live' ? 'g' : ''}"></i></td>
-        <td><b>${esc(name(c))}</b><span class="sm">${esc(c.type)} · ${esc(c.period)}</span></td>
-        <td>${(c.niches || []).includes('*') ? '<span class="a-pill">alle</span>' : (c.niches || []).map((n) => `<span class="a-pill">${esc(n)}</span>`).join('') || '<span class="muted">–</span>'}</td>
-        <td class="n">${c.asins ?? '·'}</td><td class="n">${esc(c.bid)}</td><td class="n">${esc(String(c.budget).replace('/Tag', ''))}</td>
-        <td class="n">${x ? num(x.impressions) : '·'}</td><td class="n">${x ? num(x.clicks) : '·'}</td><td class="n">${x ? eur(x.spend, 2) : '·'}</td><td class="n">${x ? num(x.orders) : '·'}</td>
-        <td class="n">${ac != null ? `<span class="a-pill ${ac > be ? 'r' : 'g'}">${num(ac * 100)} %</span>` : '·'}</td></tr>`; }).join('')}</tbody></table>`;
-    const h = a.history || {}, p = st.pricing?.tshirt?.[0];
-    el.innerHTML = k4 + card('Kampagnen', m?.at ? 'Stand ' + dmy(m.at) : `Zahlen ab der Auswertung ${nextReview()}`, table) + `<div class="a-g3">
-      ${card('Regeln', '', `<ol class="a-ol">${(a.rules || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`)}
-      ${card('Preis → Tantieme', 'T-Shirt DE', `<div style="padding:2px 10px 6px">${p && window.__MP_PLAN?.curve ? window.__MP_PLAN.curve(p) : ''}</div>`)}
-      ${card('Früher', '2023–2025', `<div class="a-m4"><div><span>Kosten</span><b>${esc(h.spend)}</b></div><div><span>Umsatz</span><b>${esc(h.sales)}</b></div><div><span>ROAS</span><b>${esc(h.roas)}</b></div><div><span>Ergebnis</span><b style="color:var(--r)">${esc(h.result)}</b></div></div><div class="a-note">${esc(a.budgetCap || '')}</div>`)}</div>`;
+      ${tile('Ausgegeben · aktuell', eur(A.cur.spend, 2), `seit ${dmy(a.live?.since)} · ${num(A.cur.clicks)} Klicks · ${num(A.cur.impressions)} Impr.`, '', A.capSoFar ? A.cur.spend / A.capSoFar : null)}
+      ${tile(`Geplant · bis ${P ? dmy(P.to) : ''}`, P ? eur(P.total) : '–', P ? `${num(P.daily, 2)} €/Tag · bis heute max. ${eur(A.capSoFar)}` : '')}
+      ${tile('Werbung gesamt', eur(A.spendAll), `seit 2023 · ${A.ordersAll} Käufe · ROAS ${num(((HT.sales || 0) + A.cur.sales) / Math.max(1, A.spendAll), 2)}`)}
+      ${tile('Marge Werbung', `<span style="color:${adNet >= 0 ? 'var(--g)' : 'var(--r)'}">${eur(adNet)}</span>`, `${A.ordersAll} × Ø ${eur(A.rps, 2)} Tantieme − ${eur(A.spendAll)} Kosten`)}</div>`;
+
+    const pmx = Math.max(1, ...A.plan.map((p) => p.total));
+    const plan = `<div class="a-plan">${A.plan.map((p) => { const ist = p === A.planNow ? A.cur.spend : null; return `<div class="a-pr"><div><b>${esc(p.label)}</b><span class="muted">${dmy(p.from)}–${dmy(p.to)} · ${num(p.daily, 2)} €/Tag</span></div>
+      <span class="a-trk2" title="geplant ${eur(p.total)}"><i class="p" style="width:${(p.total / pmx) * 100}%"></i>${ist != null ? `<i class="i" style="width:${Math.max(0.8, (ist / pmx) * 100)}%"></i>` : ''}</span><b class="n">${eur(p.total)}</b><span class="n muted">${ist != null ? 'Ist ' + eur(ist, 2) : ''}</span></div>`; }).join('')}
+      <div class="a-note" style="padding:6px 0 0">Gesamt geplant ${eur(A.planAll)} · Startguthaben ${eur(a.live?.seed || 0)}${A.planAll > (a.live?.seed || 0) ? ` · <span style="color:var(--r)">${eur(A.planAll - a.live.seed)} aus Tantieme</span>` : ''} · <span class="a-lg"><i class="p"></i> Plan</span> <span class="a-lg"><i class="i"></i> Ist</span></div></div>`;
+
+    const name = (c) => c.name.replace(/^MP-/, '').replace(/^DE-Manuell-Nischen \((.+)\)$/, 'DE-Manuell-$1');
+    const acosPill = (sp, sa) => (sa ? `<span class="a-pill ${sp / sa > be ? 'r' : 'g'}">${num((sp / sa) * 100)} %</span>` : sp ? '<span class="a-pill r">kein Kauf</span>' : '<span class="a-z">·</span>');
+    const nichePills = (ns) => ((ns || []).includes('*') ? '<span class="a-pill">alle</span>' : (ns || []).map((n) => `<span class="a-pill">${esc(n)}</span>`).join('') || '<span class="a-z">·</span>');
+    const curT = `<table class="a-t"><thead><tr><th style="width:10px"></th><th>Kampagne</th><th>Nischen</th><th class="n">Budget</th><th class="n">Impr.</th><th class="n">Klicks</th><th class="n">Kosten</th><th class="n">Käufe</th><th class="n">ACoS</th></tr></thead><tbody>
+      ${(a.campaigns || []).map((c) => { const x = c.metrics || {}; return `<tr class="${c.status === 'live' ? '' : 'dim'}"><td><i class="dot ${c.status === 'live' ? 'g' : ''}"></i></td><td><b>${esc(name(c))}</b><span class="sm">${esc(c.type)} · ${esc(c.period)}</span></td><td>${nichePills(c.niches)}</td>
+        <td class="n">${esc(String(c.budget).replace('/Tag', ''))}</td><td class="n">${dash(x.impressions, num)}</td><td class="n">${dash(x.clicks, num)}</td><td class="n">${dash(x.spend, (v) => eur(v, 2))}</td><td class="n">${dash(x.orders)}</td><td class="n">${acosPill(x.spend, x.sales)}</td></tr>`; }).join('')}</tbody></table>`;
+    const oldT = `<table class="a-t"><thead><tr><th>Kampagne</th><th>Markt</th><th>Nische</th><th>Start</th><th class="n">Klicks</th><th class="n">Kosten</th><th class="n">Käufe</th><th class="n">Umsatz</th><th class="n">ACoS</th></tr></thead><tbody>
+      ${(H.campaigns || []).slice().sort((x, y) => y.spend - x.spend).map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.mkt)}</td><td>${c.niche === '*' ? '<span class="a-pill">alle</span>' : `<span class="a-pill">${esc(c.niche)}</span>`}</td><td class="muted">${dmy(c.start)}${c.start.slice(2, 4)}</td>
+        <td class="n">${dash(c.clicks, num)}</td><td class="n">${dash(c.spend, (v) => eur(v, 2))}</td><td class="n">${dash(c.orders)}</td><td class="n">${dash(c.sales, (v) => eur(v, 2))}</td><td class="n">${acosPill(c.spend, c.sales)}</td></tr>`).join('')}
+      <tr class="tot"><td><b>Gesamt</b></td><td></td><td></td><td></td><td class="n">${num(HT.clicks)}</td><td class="n">${eur(HT.spend, 2)}</td><td class="n">${HT.orders || 0}</td><td class="n">${eur(HT.sales, 2)}</td><td class="n">${acosPill(HT.spend, HT.sales)}</td></tr></tbody></table>`;
+    const tg = `<div class="seg sm" id="adm"><button data-v="cur" class="${AS.adv !== 'old' ? 'on' : ''}">Aktuell <span class="c">${A.live.length}</span></button><button data-v="old" class="${AS.adv === 'old' ? 'on' : ''}">2023–2025 <span class="c">${(H.campaigns || []).length}</span></button></div>`;
+
+    const price = st.pricing?.tshirt?.[0], rec = price?.points?.find((q) => q[0] === price.rec) || [19.99, 3.96];
+    const marge = `<div class="a-m4"><div><span>Preis</span><b>${eur(rec[0], 2)}</b></div><div><span>Tantieme</span><b>${eur(rec[1], 2)}</b></div><div><span>Max. Werbekosten je Kauf</span><b>${eur(rec[1], 2)}</b></div><div><span>Früher je Werbekauf</span><b style="color:var(--r)">${eur((HT.spend || 0) / Math.max(1, HT.orders || 0), 2)}</b></div></div>
+      <div class="a-note">Break-even ACoS ${num(be * 100)} %. Früher ACoS ${num(((HT.spend || 0) / Math.max(1, HT.sales || 0)) * 100)} %: jeder Werbekauf kostete mehr, als er an Tantieme brachte.</div>`;
+
+    el.innerHTML = k4 + `<div class="a-g2">${card('Budgetplan', '', plan)}${card('Marge je Kauf', 'T-Shirt DE', marge)}</div>`
+      + card('Kampagnen', AS.adv === 'old' ? 'Lifetime, alle Märkte in €' : `Stand ${dmy(A.cur.at || today())} · Auswertung ${nextReview()}`, AS.adv === 'old' ? oldT : curT, tg)
+      + `<div class="a-g2">${card('Regeln', '', `<ol class="a-ol">${(a.rules || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`)}${card('Preis → Tantieme', 'T-Shirt DE', `<div style="padding:2px 10px 6px">${price && window.__MP_PLAN?.curve ? window.__MP_PLAN.curve(price) : ''}</div>`)}</div>`;
+    el.querySelector('#adm').onclick = (e) => { const k = e.target.closest('button')?.dataset.v; if (k) { AS.adv = k; aAds(el, s, st); } };
   }
 
   // ----- Plan -----
   function aPlan(el, s, st) {
-    const R = window.__MP_RULES, { r, ds } = aData(); if (!R) { el.innerHTML = '<div class="a-empty">Regelwerk fehlt.</div>'; return; }
+    const R = window.__MP_RULES, r = ensureRules(); if (!R) { el.innerHTML = '<div class="a-empty">Regelwerk fehlt.</div>'; return; }
+    const ds = r?.designs || [];
     const pm = sessionStorage.getItem('mp.pmode') || 'rules';
     const tg = `<div class="seg sm" id="pmode" style="margin-bottom:12px;display:inline-flex"><button data-p="rules" class="${pm === 'rules' ? 'on' : ''}">Regeln</button><button data-p="strat" class="${pm === 'strat' ? 'on' : ''}">Strategie & Saison</button></div>`;
     const bindTg = () => (el.querySelector('#pmode').onclick = (e) => { const k = e.target.closest('button')?.dataset.p; if (k) { sessionStorage.setItem('mp.pmode', k); aPlan(el, s, st); } });
@@ -456,46 +543,8 @@
     const acts = r?.actions || [];
     el.innerHTML = tg + card('Phase je Design', '<i class="dot g"></i> automatisch &nbsp; <i class="dot o"></i> deine Freigabe', `<div class="a-steps">${R.DESIGN_RULES.map((x, i) => { const n = ds.filter((d) => d.phase === x.phase).length; return `<div class="a-step ${n ? 'on' : ''}" title="${esc(x.regel)}\n→ ${esc(x.aktion)}"><i class="dot ${x.art === 'ok' ? 'o' : 'g'}"></i><b>${n}</b><div>${i + 1}. ${esc(x.phase)}</div><span>Tag ${esc(x.tage)}</span></div>`; }).join('')}</div>`)
       + (acts.length ? card(`Wartet auf dich <span class="a-pill o">${acts.length}</span>`, '', `<div class="a-acts">${acts.map((a) => `<div><b>${esc(a.what)}</b><span class="muted">${esc(a.title)}</span></div>`).join('')}</div>`) : '')
-      + `<div class="a-g3">${Object.entries(NR).map(([k, v]) => { const [t1, t2] = v.titel.split(' – '); return `<div class="a-card ${k === hz ? 'a-on' : ''}"><div class="a-ch"><span class="t">${esc(t1)}</span><span class="muted a-stamp">${esc(t2 || '')}</span><span style="flex:1"></span>${k === hz ? '<span class="a-pill g">aktiv</span>' : ''}</div><ol class="a-ol">${v.regeln.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`; }).join('')}</div>
-`;
+      + `<div class="a-g3">${Object.entries(NR).map(([k, v]) => { const [t1, t2] = v.titel.split(' – '); return `<div class="a-card ${k === hz ? 'a-on' : ''}"><div class="a-ch"><span class="t">${esc(t1)}</span><span class="muted a-stamp">${esc(t2 || '')}</span><span style="flex:1"></span>${k === hz ? '<span class="a-pill g">aktiv</span>' : ''}</div><ol class="a-ol">${v.regeln.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`; }).join('')}</div>`;
     bindTg();
-  }
-
-  // ----- Bestand -----
-  function aStock(el, s) {
-    const T = s?.totals, prod = (k) => String(k || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-    el.innerHTML = `<div class="a-k4">
-      ${tile('Verkäufe gesamt', T ? num(T.units) : '–', T ? `${num(T.returned)} Retouren` : 'lädt …')}
-      ${tile('Tantieme gesamt', T ? eur(T.royaltyEUR) : '–', T ? `Umsatz ${eur(T.revenueEUR)}` : '')}
-      ${tile('Ø Tantieme', T?.units ? eur(T.royaltyEUR / T.units, 2) : '–', 'pro Verkauf')}
-      ${tile('Märkte', s ? num(s.byMarket.length) : '–', s ? s.byMarket.slice(0, 3).map((x) => x.key).join(' · ') : '')}</div>
-      <div class="a-g2">${card('Top-Designs', 'alle Zeiten', s ? `<table class="a-t"><tbody>${s.topDesigns.slice(0, 12).map((x, i, a) => `<tr><td class="muted n" style="width:16px">${i + 1}</td><td><div class="tt" style="max-width:440px" title="${esc(x.key)}">${esc(x.key)}</div></td><td style="width:90px"><span class="a-trk"><i style="width:${(x.units / Math.max(1, a[0].units)) * 100}%"></i></span></td><td class="n"><b>${x.units}</b></td><td class="n">${eur(x.royaltyEUR)}</td></tr>`).join('')}</tbody></table>` : '<div class="a-empty">lädt …</div>')}
-      ${card('Produkte', 'gesamt', hbars((s?.byProduct || []).slice(0, 6), (x) => prod(x.key)))}</div>
-      ${card('Bereinigung', 'live, älter als 1 Jahr, 12 Monate ohne Verkauf', '<div id="clb"></div>', '<button class="btn sec" id="cl">Prüfen</button>')}`;
-    el.querySelector('#cl').onclick = (e) => { e.target.disabled = true; cleanup(el.querySelector('#clb')); };
-  }
-
-  async function cleanup(el) {
-    el.innerHTML = '<div class="a-empty">Lade Designs und Verkäufe …</div>';
-    const [ds, s12, sAll] = [await MP.designs(), await MP.sales(Date.now() - 365 * 864e5), await MP.sales(Date.now() - 7 * 365 * 864e5)];
-    const n = (s) => (s || '').toLowerCase().replace(/[^a-z0-9äöüß ]/g, ' ').replace(/\s+/g, ' ').trim();
-    const count = (rows, t) => { const k = n(t).slice(0, 22); return rows.filter((r) => n(r.name).includes(k)).reduce((a, r) => a + r.units, 0); };
-    const live = ds.filter((d) => d.status.some((x) => x === 'PUBLISHED' || x === 'PROPAGATED'));
-    const rows = live.map((d) => ({ ...d, u12: count(s12, d.title), uAll: count(sAll, d.title), age: Math.round((Date.now() - new Date(d.created)) / 864e5) })).sort((a, b) => a.u12 - b.u12 || b.age - a.age);
-    const cand = rows.filter((r) => r.u12 === 0 && r.age > 365), never = cand.filter((r) => r.uAll === 0).length;
-    let all = false; const sel = new Set();
-    const draw = () => {
-      const list = all ? rows : cand;
-      el.innerHTML = `<div class="a-ch" style="border-top:1px solid #f0f1f4"><span class="a-pill">${live.length} live</span><span class="a-pill o">${cand.length} Kandidaten</span><span class="a-pill r">${never} nie verkauft</span><span style="flex:1"></span>
-          <button class="fc ${all ? '' : 'on'}" data-v="0">Kandidaten</button><button class="fc ${all ? 'on' : ''}" data-v="1">Alle</button><button class="btn sec" id="selc">Kandidaten markieren</button></div>
-        <table class="a-t"><thead><tr><th style="width:18px"></th><th>Design</th><th>Erstellt</th><th class="n">12 M</th><th class="n">gesamt</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td><input type="checkbox" data-id="${r.id}" ${sel.has(r.id) ? 'checked' : ''}></td><td><div class="tt" title="${esc(r.title)}">${esc(r.title)}</div><span class="sm">${esc(r.brand)}</span></td><td class="muted">${r.created}</td><td class="n">${r.u12 || '·'}</td><td class="n">${r.uAll || '·'}</td></tr>`).join('') || '<tr><td colspan="5" class="a-empty">Keine Kandidaten.</td></tr>'}</tbody></table>`;
-      el.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { all = b.dataset.v === '1'; draw(); }));
-      el.querySelector('#selc').onclick = () => { cand.forEach((c) => sel.add(c.id)); draw(); };
-      el.querySelectorAll('input[data-id]').forEach((c) => (c.onchange = () => (c.checked ? sel.add(c.dataset.id) : sel.delete(c.dataset.id))));
-    };
-    draw();
-    window.__mpSelected = () => [...sel];
   }
 
   // ---------- Einstellungen (⚙) ----------
