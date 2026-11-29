@@ -83,7 +83,7 @@
   .seg.sm{padding:2px;border-radius:8px}.seg.sm button{padding:4px 11px;font-size:12px;border-radius:6px}.seg .c{color:var(--m);font-weight:500;margin-left:2px}
   .a-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
   .a-k{background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 1px 2px #0000000f;min-width:0}
-  .a-k .l{font-size:11px;font-weight:600;color:var(--m)}.a-k .row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .a-k .l{font-size:11px;font-weight:600;color:var(--m)}.a-k .a-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
   .a-k .v{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}.a-k .v .u{font-size:13px;color:var(--m);font-weight:600;margin-left:1px}
   .a-k .s{font-size:11.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .a-sp{display:flex;align-items:flex-end;gap:2px;height:26px;width:80px;margin-bottom:4px}.a-sp i{flex:1;background:#cfe9dd;border-radius:1.5px}.a-sp i.c{background:var(--g)}
@@ -350,7 +350,7 @@
     for (let i = 0; i < 8; i++) { const d = new Date(n.getTime() + i * 864e5); if ((d.getDay() === 1 || d.getDay() === 4) && (i > 0 || n.getHours() < 12)) return (d.getDay() === 1 ? 'Mo ' : 'Do ') + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); }
     return '';
   };
-  const tile = (l, v, s = '', side = '', prog = null) => `<div class="a-k"><div class="l">${l}</div><div class="row"><div class="v">${v}</div>${side}</div>${prog != null ? `<div class="a-prog"><i style="width:${Math.max(2, Math.min(1, prog) * 100)}%"></i></div>` : ''}<div class="s">${s}</div></div>`;
+  const tile = (l, v, s = '', side = '', prog = null) => `<div class="a-k"><div class="l">${l}</div><div class="a-row"><div class="v">${v}</div>${side}</div>${prog != null ? `<div class="a-prog"><i style="width:${Math.max(2, Math.min(1, prog) * 100)}%"></i></div>` : ''}<div class="s">${s}</div></div>`;
   const card = (title, sub, body, right = '') => `<div class="a-card"><div class="a-ch"><span class="t">${title}</span>${sub ? `<span class="muted a-stamp">${sub}</span>` : ''}<span style="flex:1"></span>${right}</div>${body}</div>`;
   const hbars = (rows, lab = (x) => x.key) => { const mx = Math.max(1, ...rows.map((x) => x.units)); return `<div class="a-hbw">${rows.map((x) => `<div class="a-hb"><span title="${esc(lab(x))}">${esc(lab(x))}</span><span class="a-trk"><i style="width:${(x.units / mx) * 100}%"></i></span><b class="n">${num(x.units)}</b></div>`).join('') || '<div class="a-empty">lädt …</div>'}</div>`; };
   const sorted = (arr) => arr.slice().sort((a, b) => { const k = AS.sort.k, x = a[k], y = b[k]; return (typeof x === 'string' || typeof y === 'string' ? String(x ?? '').localeCompare(String(y ?? ''), 'de') : (x || 0) - (y || 0)) * AS.sort.d; });
