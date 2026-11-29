@@ -195,8 +195,10 @@
   const queue = () => ls.get('queue', []);
   const saveQueue = (q) => ls.set('queue', q);
   function enqueue(items, { status = 'pending' } = {}) {
-    const q = queue();
+    const q = queue(), seen = new Set(q.map((x) => x.id)), keyT = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(), seenT = new Set(q.map((x) => keyT(x.title)));
     for (const it of [].concat(items)) {
+      if ((it.id && seen.has(it.id)) || seenT.has(keyT(it.title))) { console.warn('[MerchPilot] doppelt, übersprungen:', it.id, it.title); continue; }
+      seen.add(it.id); seenT.add(keyT(it.title));
       const l = window.__MP_LINT ? window.__MP_LINT(it, cfg().lintExtra || []) : { ok: true, issues: [] };
       q.push({ id: it.id || crypto.randomUUID(), status: l.ok ? status : 'blocked', added: new Date().toISOString(), lint: l.issues, ...it });
     }
