@@ -233,7 +233,11 @@
     "budget": "2 €/Tag",
     "period": "27.11.–21.12.",
     "status": "live",
-    "asins": 50
+    "asins": 50,
+    "niches": [
+     "*"
+    ],
+    "metrics": null
    },
    {
     "name": "MP-DE-Manuell-Nischen (Padel)",
@@ -244,7 +248,11 @@
     "budget": "1 €/Tag",
     "period": "27.11.–21.12.",
     "status": "live",
-    "asins": 12
+    "asins": 12,
+    "niches": [
+     "Padel"
+    ],
+    "metrics": null
    },
    {
     "name": "MP-DE-Manuell-Bouldern",
@@ -255,7 +263,11 @@
     "budget": "1 €/Tag",
     "period": "27.11.–21.12.",
     "status": "live",
-    "asins": 13
+    "asins": 13,
+    "niches": [
+     "Bouldern"
+    ],
+    "metrics": null
    },
    {
     "name": "MP-DE-Manuell-Kegeln",
@@ -266,7 +278,11 @@
     "budget": "1 €/Tag",
     "period": "27.11.–21.12.",
     "status": "live",
-    "asins": 13
+    "asins": 13,
+    "niches": [
+     "Kegeln"
+    ],
+    "metrics": null
    },
    {
     "name": "MP-DE-Manuell-Karten",
@@ -277,7 +293,13 @@
     "budget": "1 €/Tag",
     "period": "27.11.–21.12.",
     "status": "live",
-    "asins": 12
+    "asins": 12,
+    "niches": [
+     "Skat",
+     "Doppelkopf",
+     "Schafkopf"
+    ],
+    "metrics": null
    },
    {
     "name": "Gewinner",
@@ -287,7 +309,11 @@
     "bid": "0,25–0,35 €",
     "budget": "3 €/Tag",
     "period": "ab 4.1.2027 (Gate 1)",
-    "status": "später"
+    "status": "später",
+    "niches": [
+     "*"
+    ],
+    "metrics": null
    }
   ],
   "rules": [
@@ -310,7 +336,8 @@
     "Mo",
     "Do"
    ]
-  }
+  },
+  "metricsFormat": "metrics je Kampagne nach jeder Auswertung (Mo + Do): {at, impressions, clicks, spend, orders, sales} – Beträge in €"
  },
  "roadmap": [
   {

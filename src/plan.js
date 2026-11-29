@@ -134,5 +134,5 @@
           <div style="display:flex;gap:18px;margin-top:4px"><div><div class="mp-l">Kosten</div><b>${esc(a.history.spend)}</b></div><div><div class="mp-l">Umsatz</div><b>${esc(a.history.sales)}</b></div><div><div class="mp-l">ROAS</div><b>${esc(a.history.roas)}</b></div><div><div class="mp-l">Ergebnis</div><b style="color:#b3261e">${esc(a.history.result)}</b></div></div></div>
       </div>`;
   }
-  window.__MP_PLAN = { strategy, pricing, load };
+  window.__MP_PLAN = { strategy, pricing, load, curve };
 })();
