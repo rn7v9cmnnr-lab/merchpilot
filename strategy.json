@@ -221,27 +221,27 @@
   ]
  },
  "ads": {
-  "budgetCap": "Budget 8,91 €/Tag (7 Kampagnen); Ausgaben bisher weit darunter. Nach 21.12. halbiert, ab 4.1. nur Gewinner (3 €/Tag); danach Budget ≤ Tantieme des Vormonats.",
+  "budgetCap": "5,91 €/Tag (Auto-Premium 4 €, Bestand DE 1 €, Bestand US 1 $). Grenze: Summe ≤ 8 €/Tag, Gesamtausgaben ≤ 200 € + Tantieme seit 27.11.",
   "breakEven": "ACoS ≤ 20 % (3,96 € Royalty bei 19,99 €)",
   "campaigns": [
    {
     "name": "MP-DE-Auto-Discovery",
     "mkt": "DE",
-    "type": "SP automatisch",
-    "keywords": "Amazon findet Begriffe – Ernte Mo + Do",
-    "bid": "0,20 €",
-    "budget": "2 €/Tag",
-    "period": "27.11.–21.12.",
+    "type": "SP automatisch – nur Premium",
+    "keywords": "94 Premium-Designs (48 Standard-Designs pausiert)",
+    "bid": "0,40 eng · 0,30 lose/Ersatz · 0,20 Ergänzung",
+    "budget": "4 €/Tag",
+    "period": "ab 30.11.",
     "status": "live",
     "asins": 50,
     "niches": [
      "*"
     ],
     "metrics": {
-     "at": "2026-11-29",
-     "impressions": 36,
-     "clicks": 0,
-     "spend": 0,
+     "at": "2026-11-30",
+     "impressions": 96,
+     "clicks": 1,
+     "spend": 0.2,
      "orders": 0,
      "sales": 0
     }
@@ -253,15 +253,15 @@
     "keywords": "padel shirt, padel t-shirt …",
     "bid": "0,20–0,30 €",
     "budget": "1 €/Tag",
-    "period": "27.11.–21.12.",
-    "status": "live",
+    "period": "pausiert 30.11. (nur Standard-Designs, 0 Klicks)",
+    "status": "pausiert",
     "asins": 12,
     "niches": [
      "Padel"
     ],
     "metrics": {
-     "at": "2026-11-29",
-     "impressions": 37,
+     "at": "2026-11-30",
+     "impressions": 43,
      "clicks": 1,
      "spend": 0.17,
      "orders": 0,
@@ -275,15 +275,15 @@
     "keywords": "bouldern shirt, boulder crew, klettern shirt …",
     "bid": "0,20–0,30 €",
     "budget": "1 €/Tag",
-    "period": "27.11.–21.12.",
-    "status": "live",
+    "period": "pausiert 30.11. (nur Standard-Designs, 0 Klicks)",
+    "status": "pausiert",
     "asins": 13,
     "niches": [
      "Bouldern"
     ],
     "metrics": {
-     "at": "2026-11-29",
-     "impressions": 12,
+     "at": "2026-11-30",
+     "impressions": 34,
      "clicks": 0,
      "spend": 0,
      "orders": 0,
@@ -297,15 +297,15 @@
     "keywords": "kegeln shirt, kegelclub shirt, kegelbruder …",
     "bid": "0,20–0,30 €",
     "budget": "1 €/Tag",
-    "period": "27.11.–21.12.",
-    "status": "live",
+    "period": "pausiert 30.11. (nur Standard-Designs, 0 Klicks)",
+    "status": "pausiert",
     "asins": 13,
     "niches": [
      "Kegeln"
     ],
     "metrics": {
-     "at": "2026-11-29",
-     "impressions": 18,
+     "at": "2026-11-30",
+     "impressions": 54,
      "clicks": 0,
      "spend": 0,
      "orders": 0,
@@ -319,8 +319,8 @@
     "keywords": "skat shirt, doppelkopf shirt, schafkopf …",
     "bid": "0,20–0,30 €",
     "budget": "1 €/Tag",
-    "period": "27.11.–21.12.",
-    "status": "live",
+    "period": "pausiert 30.11. (nur Standard-Designs, 0 Klicks)",
+    "status": "pausiert",
     "asins": 12,
     "niches": [
      "Karten",
@@ -329,8 +329,8 @@
      "Schafkopf"
     ],
     "metrics": {
-     "at": "2026-11-29",
-     "impressions": 66,
+     "at": "2026-11-30",
+     "impressions": 223,
      "clicks": 0,
      "spend": 0,
      "orders": 0,
@@ -350,7 +350,7 @@
      "Altbestand"
     ],
     "metrics": {
-     "at": "2026-11-29",
+     "at": "2026-11-30",
      "impressions": 8,
      "clicks": 0,
      "spend": 0,
@@ -371,7 +371,7 @@
      "Altbestand"
     ],
     "metrics": {
-     "at": "2026-11-29",
+     "at": "2026-11-30",
      "impressions": 5,
      "clicks": 0,
      "spend": 0,
@@ -395,10 +395,15 @@
    }
   ],
   "rules": [
-   "Mo + Do Suchbegriffe auswerten: Verkauf → exakt ernten, ≥10 Klicks ohne Verkauf → negativ",
-   "Design pausieren nach 15 Klicks ohne Verkauf",
-   "ACoS > 30 % nach 7 Tagen → Gebot −20 %",
-   "Ab 21.12. Budget halbieren (Lieferfrist)"
+   "Nur Premium-Designs bewerben; Standard-Designs bleiben ohne Werbung.",
+   "Auto-Kampagne als Suchbegriff-Quelle: Gebote 0,40 € eng / 0,30 € lose+Ersatz / 0,20 € Ergänzung (≈ Break-even-CPC bei ~4–5 € Tantieme und 8–12 % Kaufquote).",
+   "Suchbegriff mit Verkauf → in manuelle Exakt-Kampagne der Nische (Gebot = Auto-CPC +0,05 €).",
+   "Suchbegriff ≥ 10 Klicks ohne Verkauf → negativ exakt.",
+   "Design ≥ 15 Klicks ohne Verkauf → Anzeige pausieren.",
+   "Nach 14 Tagen: ACoS > 35 % → Gebote −20 %; ACoS < 15 % → +0,05 €.",
+   "Bestand-Kampagnen (Altdesigns mit Verkäufen) laufen DE/US je 1 €/Tag.",
+   "Auswertung Mo + Do; keine Änderung ohne Daten (mind. 7 Tage je Gebotsstufe).",
+   "Budget: Summe Tagesbudgets ≤ 8 €; Gesamtausgaben ≤ 200 € + Tantieme seit 27.11."
   ],
   "history": {
    "spend": "424 €",
@@ -705,7 +710,7 @@
   },
   "live": {
    "since": "2026-11-27",
-   "dailyBudget": 8.91,
+   "dailyBudget": 5.91,
    "seed": 200,
    "nextReview": [
     "Mo",
@@ -717,20 +722,20 @@
    {
     "from": "2026-11-27",
     "to": "2026-12-21",
-    "daily": 8.91,
-    "label": "Weihnachten"
+    "daily": 5.91,
+    "label": "Datenaufbau Premium"
    },
    {
     "from": "2026-12-22",
     "to": "2027-01-03",
-    "daily": 4.46,
-    "label": "Lieferfrist, halbiert"
+    "daily": 3,
+    "label": "Lieferfrist, reduziert"
    },
    {
     "from": "2027-01-04",
     "to": "2027-01-24",
     "daily": 3,
-    "label": "nur Gewinner"
+    "label": "nur Designs mit Klicks/Verkauf"
    }
   ]
  },
@@ -971,5 +976,27 @@
    "Allergie",
    "allerg"
   ]
- ]
+ ],
+ "midterm": {
+  "stand": "2026-11-30",
+  "ziel": "Bis 24.1.2027: ≥ 15 Verkäufe aus Premium-Designs, ≥ 10 % der Premium-Designs mit ≥ 1 Verkauf, Werbe-ACoS ≤ 35 % (Datenphase), danach ≤ 20 %.",
+  "designs": [
+   "Qualität vor Menge: 15–25 geprüfte Premium-Designs pro Tag, Obergrenze 50; Review-Raster Ø ≥ 4.",
+   "Schwerpunkt: Nischen mit eigenen Verkäufen (Vovinam, Foil, Hunde, Brasilien, Katzen, Comic/Gaming, Schreiben) + Saison.",
+   "Neue Nischen nur mit Nachfrage-Signal (BSR < 150k auf Seite 1); max. 10 Designs je neuer Nische, nachlegen erst nach Klicks/Verkauf.",
+   "Nach 45 Tagen ohne Klick/Verkauf: Nische einfrieren."
+  ],
+  "preise": [
+   "Premium 21,99 € / 21,99 $ / 19,99 £; Mindest-Tantieme 3,50.",
+   "Keine Preissenkungen. Gewinner (≥ 3 Verkäufe in 30 Tagen) +2 € testen (max. 23,99).",
+   "Altdesigns erst nach 30 Tagen Daten anfassen."
+  ],
+  "werbung": "siehe ads.rules",
+  "pruefpunkte": [
+   "Mo/Do Werbe-Auswertung",
+   "So: Wochenbilanz je Nische",
+   "4.1. Gate 1 (≥ 5 Verkäufe)",
+   "24.1. Gate 2 (≥ 15 Verkäufe)"
+  ]
+ }
 }
